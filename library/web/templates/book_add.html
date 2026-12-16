@@ -1,0 +1,45 @@
+
+{% extends "base.html" %}
+
+{% block title %}Kitob qo'shish{% endblock %}
+
+{% block content %}
+
+<h2 class="fw-bold mb-4">Yangi kitob qo'shish</h2>
+
+<div class="card p-4" style="max-width:700px">
+
+    <form method="POST">
+
+        <div class="mb-3">
+            <label class="form-label">ISBN raqami</label>
+            <input type="text" name="isbn" class="form-control"
+                   value="{{ request.form.get('isbn', '') }}" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Kitob nomi</label>
+            <input type="text" name="title" class="form-control"
+                   value="{{ request.form.get('title', '') }}" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Muallif</label>
+            <input type="text" name="author" class="form-control"
+                   value="{{ request.form.get('author', '') }}" required>
+        </div>
+
+        <div class="mb-4">
+            <label class="form-label">Nashr yili</label>
+            <input type="number" name="year" class="form-control"
+                   value="{{ request.form.get('year', '') }}" required>
+        </div>
+
+        <button class="btn btn-primary">Saqlash</button>
+        <a href="/books" class="btn btn-light">Bekor qilish</a>
+
+    </form>
+
+</div>
+
+{% endblock %}

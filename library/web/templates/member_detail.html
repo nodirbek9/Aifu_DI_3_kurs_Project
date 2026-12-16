@@ -1,0 +1,66 @@
+
+{% extends "base.html" %}
+
+{% block title %}A'zo ma'lumoti{% endblock %}
+
+{% block content %}
+
+<a href="/members" class="text-decoration-none">← Orqaga</a>
+
+<div class="card p-4 mt-3 mb-4">
+    <div class="d-flex align-items-center gap-3">
+        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center"
+             style="width:65px;height:65px;font-size:25px">
+            {{ field(member, 'name')[0] if field(member, 'name') else '?' }}
+        </div>
+
+        <div>
+            <h3 class="fw-bold mb-1">{{ field(member, 'name') }}</h3>
+            <p class="text-muted mb-0">{{ field(member, 'phone') }}</p>
+        </div>
+    </div>
+
+    <hr>
+
+    <p><strong>A'zo ID:</strong> {{ field(member, 'id') }}</p>
+    <p><strong>Olingan kitoblar:</strong> {{ loans|length }}</p>
+</div>
+
+<div class="card p-4">
+    <h5 class="fw-bold mb-3">Olingan kitoblar</h5>
+
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Kitob ISBN</th>
+                    <th>Kitob nomi</th>
+                    <th>Qaytarish muddati</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for loan in loans %}
+                {% set isbn = field(loan, 'isbn') %}
+                <tr>
+                    <td>{{ isbn }}</td>
+                    <td>
+                        {% for book in books %}
+                            {% if field(book, 'isbn') == isbn %}
+                                {{ field(book, 'title') }}
+                            {% endif %}
+                        {% endfor %}
+                    </td>
+                    <td>{{ field(loan, 'due_date') }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="3" class="text-muted text-center">Hozircha kitob olmagan</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

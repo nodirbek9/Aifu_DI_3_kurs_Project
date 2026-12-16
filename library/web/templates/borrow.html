@@ -1,0 +1,100 @@
+
+
+{% extends "base.html" %}
+
+{% block title %}Kitob berish{% endblock %}
+
+{% block content %}
+
+<h2 class="fw-bold mb-4">Kitob berish va qaytarish</h2>
+
+<div class="row g-4">
+
+    <div class="col-lg-5">
+        <div class="card p-4">
+            <h5 class="mb-3">📖 Kitob berish</h5>
+
+            <form method="POST">
+
+                <div class="mb-3">
+                    <label class="form-label">A'zoni tanlang</label>
+
+                    <select name="member_id" class="form-select" required>
+                        <option value="">A'zoni tanlang</option>
+
+                        {% for member in members %}
+                        <option value="{{ field(member, 'id') }}">
+                            {{ field(member, 'name') }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Kitobni tanlang</label>
+
+                    <select name="isbn" class="form-select" required>
+                        <option value="">Kitobni tanlang</option>
+
+                        {% for book in books %}
+                        <option value="{{ field(book, 'isbn') }}">
+                            {{ field(book, 'title') }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <button class="btn btn-primary w-100">Kitob berish</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card p-4">
+            <h5 class="mb-3">📋 Faol ijaralar</h5>
+
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>A'zo</th>
+                            <th>ISBN</th>
+                            <th>Amal</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for loan in loans %}
+                        <tr>
+                            <td>{{ field(loan, 'id') }}</td>
+                            <td>
+                                {% for member in members %}
+                                    {% if field(member, 'id') == field(loan, 'member_id') %}
+                                        {{ field(member, 'name') }}
+                                    {% endif %}
+                                {% endfor %}
+                            </td>
+                            <td>{{ field(loan, 'isbn') }}</td>
+                            <td>
+                                <form method="POST"
+                                      action="{{ url_for('return_book', loan_id=field(loan, 'id')) }}">
+                                    <button class="btn btn-sm btn-success">Qaytarish</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted">Faol ijara yo'q</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
