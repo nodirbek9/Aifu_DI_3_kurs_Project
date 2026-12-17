@@ -185,15 +185,26 @@ def handle_overdue_and_fines(lib):
         print("Kechikkan ijaralar yo'q.")
         return
 
-    report = fine.fine_report(overdue)
-    print("Kechikkan ijaralar va jarimalar:")
-    for loan_id, member_id, days, amount in report:
-        print(
-            f"  Ijara #{loan_id} | A'zo #{member_id} | "
-            f"{days} kun kechikkan | Jarima: {formatters.money(amount)}"
-        )
+    today_func = getattr(lib.loans, "_today", None)
+    today = today_func() if callable(today_func) else None
 
-    total = fine.total_fines(overdue)
+    report = fine.fine_report(overdue, today=today)
+    print("Kechikkan ijaralar va jarimalar:")
+    if report:
+        for loan_id, member_id, days, amount in report:
+            print(
+                f"  Ijara #{loan_id} | A'zo #{member_id} | "
+                f"{days} kun kechikkan | Jarima: {formatters.money(amount)}"
+            )
+    else:
+        for loan in overdue:
+            days = loan.days_overdue(today)
+            print(
+                f"  Ijara #{loan.loan_id} | A'zo #{loan.member_id} | "
+                f"{days} kun kechikkan | Jarima: {formatters.money(0)} (kechirim davri)"
+            )
+
+    total = fine.total_fines(overdue, today=today)
     print(f"Jami jarima: {formatters.money(total)}")
 
 
