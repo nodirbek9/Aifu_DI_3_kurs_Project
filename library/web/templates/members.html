@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}A'zolar{% endblock %}
+{% block content %}
+<h1>A'zolar</h1>
+<form class="stack" method="post">
+  <input name="full_name" placeholder="To'liq ism" value="{{ form.get('full_name', '') }}" required>
+  <input name="phone" placeholder="Telefon" value="{{ form.get('phone', '') }}" required>
+  <input name="email" type="email" placeholder="Email" value="{{ form.get('email', '') }}" required>
+  <button>A'zo qo'shish</button>
+</form>
+<div class="table-wrap">
+<table>
+  <tr><th>ID</th><th>Ism</th><th>Telefon</th><th>Email</th></tr>
+  {% for member in members %}
+  <tr>
+    <td>{{ member.id }}</td>
+    <td><a href="{{ url_for('member_detail', member_id=member.id) }}">{{ member.full_name }}</a></td>
+    <td>{{ member.phone }}</td><td>{{ member.email }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="4">A'zo yo'q.</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

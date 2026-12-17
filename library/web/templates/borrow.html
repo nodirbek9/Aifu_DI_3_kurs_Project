@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Kitob berish{% endblock %}
+{% block content %}
+<h1>Kitob berish</h1>
+<form class="stack" method="post">
+  <select name="member_id" required>
+    <option value="">A'zoni tanlang</option>
+    {% for member in members %}
+      <option value="{{ member.id }}" {{ 'selected' if form.get('member_id') == member.id|string }}>{{ member.full_name }}</option>
+    {% endfor %}
+  </select>
+  <select name="isbn" required>
+    <option value="">Kitobni tanlang</option>
+    {% for book in books %}
+      <option value="{{ book.isbn }}" {{ 'selected' if form.get('isbn') == book.isbn }}>{{ book.title }} ({{ book.isbn }})</option>
+    {% endfor %}
+  </select>
+  <button>Berish</button>
+</form>
+{% endblock %}

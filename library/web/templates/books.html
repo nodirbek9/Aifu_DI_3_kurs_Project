@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Kitoblar{% endblock %}
+{% block content %}
+<h1>Kitoblar</h1>
+<form method="get">
+  <input name="q" value="{{ q }}" placeholder="Qidirish...">
+  <select name="sort">
+    <option value="">Saralash</option>
+    {% for field_name in sort_fields %}
+      <option value="{{ field_name }}" {{ 'selected' if sort == field_name }}>{{ field_name }}</option>
+    {% endfor %}
+  </select>
+  <button>Topish</button>
+</form>
+<div class="table-wrap">
+<table>
+  <tr><th>ISBN</th><th>Nomi</th><th>Muallif</th><th>Yil</th><th></th></tr>
+  {% for book in books %}
+  <tr>
+    <td>{{ book.isbn }}</td><td>{{ book.title }}</td><td>{{ book.author }}</td><td>{{ book.year }}</td>
+    <td>
+      <form class="inline" method="post" action="{{ url_for('book_delete', isbn=book.isbn) }}"
+            onsubmit="return confirm('O\'chirilsinmi?')">
+        <button>O'chirish</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="5">Kitob topilmadi.</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}
