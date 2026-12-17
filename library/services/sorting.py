@@ -19,14 +19,22 @@ def _check_key(key, allowed):
 def sort_books(books, key="title", reverse=False):
     """Kitoblarni bitta kalit bo'yicha saralab, yangi ro'yxat qaytaradi."""
     _check_key(key, BOOK_KEYS)
-    return sorted(books, key=lambda b: _normalize(getattr(b, key)), reverse=reverse)
+    filled = [b for b in books if getattr(b, key) is not None]
+    empty = [b for b in books if getattr(b, key) is None]
+    ordered = sorted(filled, key=lambda b: _normalize(getattr(b, key)), reverse=reverse)
+    return ordered + empty  # None qiymatlar har doim oxirida
 
 
 def sort_by_multiple(books, keys):
     """Bir nechta kalit bo'yicha saralaydi: avval keys[0], teng bo'lsa keys[1]..."""
     for key in keys:
         _check_key(key, BOOK_KEYS)
-    return sorted(books, key=lambda b: tuple(_normalize(getattr(b, k)) for k in keys))
+    def book_value(book):
+        values = (getattr(book, k) for k in keys)
+        # (True, None) har doim (False, qiymat) dan keyin turadi
+        return tuple((v is None, _normalize(v)) for v in values)
+
+    return sorted(books, key=book_value)
 
 
 def sort_members(members, key="full_name", reverse=False):
