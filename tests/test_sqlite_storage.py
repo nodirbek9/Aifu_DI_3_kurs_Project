@@ -1,5 +1,8 @@
+"""SqliteStorage uchun pytest testlari."""
+
 import json
 import sqlite3
+import threading
 from pathlib import Path
 
 import pytest
@@ -9,7 +12,7 @@ from library.utils.exceptions import StorageError
 
 
 def test_save_and_load_preserves_types(tmp_path: Path) -> None:
-    """Save and load should return the exact same dicts and data types."""
+    """Saqlash va yuklash barcha ma'lumot turlarini aslicha qaytarishi kerak."""
     db_file = tmp_path / "test_library.db"
     books = [
         {
@@ -46,7 +49,7 @@ def test_save_and_load_preserves_types(tmp_path: Path) -> None:
 
 
 def test_save_replaces_old_data(tmp_path: Path) -> None:
-    """Calling save again should overwrite previous records in the collection."""
+    """Qayta save chaqirilganda eski yozuvlar almashtirilishi kerak."""
     db_file = tmp_path / "overwrite.db"
     with SqliteStorage(db_file) as storage:
         storage.save("books", [{"id": 1}, {"id": 2}])
@@ -55,7 +58,7 @@ def test_save_replaces_old_data(tmp_path: Path) -> None:
 
 
 def test_load_empty_collection_returns_empty_list(tmp_path: Path) -> None:
-    """Loading a missing or empty collection should return []."""
+    """Mavjud bo'lmagan yoki bo'sh kolleksiya [] qaytarishi kerak."""
     db_file = tmp_path / "empty.db"
     with SqliteStorage(db_file) as storage:
         assert storage.load("books") == []
@@ -74,7 +77,7 @@ def test_load_empty_collection_returns_empty_list(tmp_path: Path) -> None:
 def test_invalid_collection_name_raises_value_error(
     tmp_path: Path, bad_name: str
 ) -> None:
-    """Invalid collection names must raise ValueError."""
+    """Noto'g'ri kolleksiya nomi ValueError chiqarishi kerak."""
     db_file = tmp_path / "invalid.db"
     with SqliteStorage(db_file) as storage:
         with pytest.raises(ValueError):
@@ -86,23 +89,59 @@ def test_invalid_collection_name_raises_value_error(
 def test_sqlite_error_wrapped_in_storage_error(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """sqlite3.Error should be wrapped and raised as StorageError."""
+    """sqlite3.Error xatosi StorageError ichiga o'ralishi kerak."""
     db_file = tmp_path / "error.db"
     storage = SqliteStorage(db_file)
 
-    def broken_execute(*args, **kwargs):
-        raise sqlite3.OperationalError("simulated error")
+    class BrokenConnection:
+        def execute(self, *args, **kwargs):
+            raise sqlite3.OperationalError("sinov xatoligi")
 
-    monkeypatch.setattr(storage._conn, "execute", broken_execute)
+    monkeypatch.setattr(storage, "_conn", BrokenConnection())
 
     with pytest.raises(StorageError):
         storage.load("books")
 
+
+def test_invalid_json_wrapped_in_storage_error(tmp_path: Path) -> None:
+    """Buzilgan JSON (JSONDecodeError) StorageError ichiga o'ralishi kerak."""
+    db_file = tmp_path / "bad_json.db"
+    with SqliteStorage(db_file) as storage:
+        with storage._conn:
+            storage._conn.execute(
+                "INSERT INTO records (collection, position, data) VALUES (?, ?, ?)",
+                ("books", 0, "{noto'g'ri json"),
+            )
+        with pytest.raises(StorageError):
+            storage.load("books")
+
+
+def test_thread_safety(tmp_path: Path) -> None:
+    """SqliteStorage boshqa threaddan xatosiz ishlashi kerak."""
+    db_file = tmp_path / "threads.db"
+    storage = SqliteStorage(db_file)
+    storage.save("books", [{"title": "Clean Code"}])
+
+    results = []
+    errors = []
+
+    def worker() -> None:
+        try:
+            results.append(storage.load("books"))
+        except Exception as exc:
+            errors.append(exc)
+
+    thread = threading.Thread(target=worker)
+    thread.start()
+    thread.join()
     storage.close()
+
+    assert not errors
+    assert results == [[{"title": "Clean Code"}]]
 
 
 def test_json_and_sqlite_return_same_result(tmp_path: Path) -> None:
-    """SQLite storage should return the same data as JSON storage."""
+    """SQLite va JSON saqlash bir xil natija qaytarishi kerak."""
     items = [
         {"isbn": "111", "title": "Clean Code", "year": 2008, "available": 1},
         {"isbn": "222", "title": "Refactoring", "year": 2018, "available": 0},
