@@ -1,7 +1,5 @@
 """JSON fayllarda saqlash. Mas'ul: Abdulaziz (vazifalar/11_abdulaziz_json_storage.md)"""
 
-"""JSON fayllarda saqlash. Mas'ul: Abdulaziz (vazifalar/11_abdulaziz_json_storage.md)"""
-
 import json
 import os
 from pathlib import Path
@@ -60,10 +58,10 @@ class JsonStorage(Storage):
 
     def save(self, collection: str, items: list[dict[str, Any]]) -> None:
         file_path = self._collection_path(collection)
+        tmp_path = file_path.with_name(f"{file_path.name}.tmp")
 
         try:
             self.folder.mkdir(parents=True, exist_ok=True)
-            tmp_path = file_path.with_name(f"{file_path.name}.tmp")
 
             with tmp_path.open("w", encoding="utf-8") as f:
                 json.dump(items, f, ensure_ascii=False, indent=2)
@@ -72,6 +70,7 @@ class JsonStorage(Storage):
 
             os.replace(tmp_path, file_path)
         except OSError as exc:
+            tmp_path.unlink(missing_ok=True)
             raise StorageError(
                 f"Faylga yozishda xatolik ({file_path}): {exc}"
             ) from exc
