@@ -1,10 +1,19 @@
 """Web sahifalar testi: Flask test_client va xotiradagi soxta Library bilan."""
+from dataclasses import dataclass
 from types import SimpleNamespace
 
 import pytest
 
 from library.utils.exceptions import LibraryError
 from library.web.app import create_app
+
+
+@dataclass
+class FakeBook:
+    isbn: str
+    title: str
+    author: str
+    year: int
 
 
 class FakeBooks:
@@ -69,7 +78,9 @@ def lib():
 
 
 @pytest.fixture
-def client(lib):
+def client(lib, monkeypatch):
+    # Haqiqiy Book ga bog'liq bo'lmaslik uchun soxta Book ishlatamiz
+    monkeypatch.setattr("library.web.app.Book", FakeBook)
     app = create_app(lib)
     app.config["TESTING"] = True
     return app.test_client()
