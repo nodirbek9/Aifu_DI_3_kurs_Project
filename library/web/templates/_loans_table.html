@@ -1,0 +1,22 @@
+{% if loans %}
+<div class="table-wrap">
+<table>
+  <tr><th>ID</th><th>ISBN</th><th>A'zo</th><th>Muddat</th><th></th></tr>
+  {% for item in loans %}
+  <tr class="{{ 'overdue' if item.overdue }}">
+    <td>{{ item.loan.id }}</td>
+    <td>{{ item.loan.isbn }}</td>
+    <td><a href="{{ url_for('member_detail', member_id=item.loan.member_id) }}">{{ item.loan.member_id }}</a></td>
+    <td>{{ item.loan.due_date }}{% if item.overdue %} (kechikkan){% endif %}</td>
+    <td>
+      <form class="inline" method="post" action="{{ url_for('return_loan', loan_id=item.loan.id) }}">
+        <button>Qaytarish</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+{% else %}
+<p>Hozir berilgan kitob yo'q.</p>
+{% endif %}
