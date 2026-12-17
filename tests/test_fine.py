@@ -70,17 +70,17 @@ def test_fine_for_loan():
 
 
 def test_total_and_member_fines():
-    """Umumiy (faqat qaytarilmagan) va a'zo jarimalari yig'indisini tekshiradi."""
+    """Umumiy va a'zo jarimalari (faqat qaytarilmagan ijaralar) yig'indisini tekshiradi."""
     loans = [
         FakeLoan("L1", "M1", 5),                   # 3000 (qaytarilmagan)
         FakeLoan("L2", "M2", 4),                   # 2000 (qaytarilmagan)
         FakeLoan("L3", "M1", 2),                   # 0
         FakeLoan("L4", "M1", 10),                  # 8000 (qaytarilmagan)
-        FakeLoan("L5", "M2", 6, returned=True),    # 4000 (qaytarilgan, total_fines ga kirmaydi)
+        FakeLoan("L5", "M2", 6, returned=True),    # 4000 (qaytarilgan, hisobga kirmaydi)
     ]
     assert total_fines(loans) == 13000
     assert member_fines(loans, "M1") == 11000
-    assert member_fines(loans, "M2") == 6000
+    assert member_fines(loans, "M2") == 2000
     assert member_fines(loans, "M99") == 0
 
 
