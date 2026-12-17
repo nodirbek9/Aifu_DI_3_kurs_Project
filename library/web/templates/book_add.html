@@ -1,45 +1,445 @@
 
 {% extends "base.html" %}
-
-{% block title %}Kitob qo'shish{% endblock %}
+{% block title %}Yangi kitob qo'shish{% endblock %}
 
 {% block content %}
 
-<h2 class="fw-bold mb-4">Yangi kitob qo'shish</h2>
+<style>
+    .add-page {
+        max-width: 1120px;
+        margin: 0 auto;
+    }
 
-<div class="card p-4" style="max-width:700px">
+    .add-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .breadcrumb-text {
+        color: #8994a5;
+        font-size: 12px;
+        margin-bottom: 12px;
+    }
+
+    .breadcrumb-text a {
+        color: #8994a5;
+        text-decoration: none;
+    }
+
+    .add-title {
+        font-family: Manrope, sans-serif;
+        font-size: 29px;
+        font-weight: 800;
+        color: #172b4d;
+        letter-spacing: -1px;
+        margin-bottom: 7px;
+    }
+
+    .add-subtitle {
+        color: #8b95a5;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .back-btn {
+        padding: 11px 17px;
+        border: 1px solid #e4e9ef;
+        border-radius: 9px;
+        background: white;
+        color: #34445d;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .form-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 310px;
+        gap: 22px;
+        align-items: start;
+    }
+
+    .form-card {
+        background: white;
+        border: 1px solid #e9edf2;
+        border-radius: 13px;
+        padding: 30px;
+        box-shadow: 0 5px 25px rgba(23,43,77,.025);
+    }
+
+    .section-heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding-bottom: 22px;
+        border-bottom: 1px solid #edf0f4;
+        margin-bottom: 25px;
+    }
+
+    .section-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        background: #f3eee6;
+        color: #ad8653;
+        font-size: 19px;
+    }
+
+    .section-heading h5 {
+        font-size: 15px;
+        font-weight: 800;
+        color: #203452;
+        margin: 0 0 4px;
+    }
+
+    .section-heading p {
+        font-size: 11px;
+        color: #9aa3b0;
+        margin: 0;
+    }
+
+    .field-group {
+        margin-bottom: 21px;
+    }
+
+    .field-group label {
+        display: block;
+        color: #34445d;
+        font-size: 12px;
+        font-weight: 700;
+        margin-bottom: 9px;
+    }
+
+    .required {
+        color: #d65d5d;
+    }
+
+    .field-group input {
+        width: 100%;
+        height: 48px;
+        padding: 0 15px;
+        border: 1px solid #e5eaf0;
+        border-radius: 8px;
+        background: #fcfcfd;
+        outline: none;
+        font-family: inherit;
+        font-size: 13px;
+        color: #243247;
+        transition: .2s;
+    }
+
+    .field-group input:focus {
+        border-color: #9baec8;
+        background: white;
+        box-shadow: 0 0 0 3px rgba(49,82,127,.07);
+    }
+
+    .field-group input::placeholder {
+        color: #b3bbc5;
+    }
+
+    .input-note {
+        display: block;
+        font-size: 10px;
+        color: #a1aab6;
+        margin-top: 7px;
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        border-top: 1px solid #edf0f4;
+        padding-top: 23px;
+        margin-top: 30px;
+    }
+
+    .cancel-btn {
+        padding: 12px 19px;
+        border: 1px solid #e5eaf0;
+        background: white;
+        color: #677487;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .save-btn {
+        padding: 12px 23px;
+        border: 0;
+        background: #172b4d;
+        color: white;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        transition: .2s;
+    }
+
+    .save-btn:hover {
+        background: #29466f;
+    }
+
+    .preview-card {
+        background: white;
+        border: 1px solid #e9edf2;
+        border-radius: 13px;
+        padding: 22px;
+    }
+
+    .preview-label {
+        font-size: 10px;
+        color: #9ba5b2;
+        font-weight: 800;
+        letter-spacing: 1.3px;
+        margin-bottom: 19px;
+    }
+
+    .book-preview {
+        height: 230px;
+        border-radius: 10px;
+        background: #f4f1eb;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .book-cover {
+        width: 125px;
+        height: 175px;
+        background: #203b5e;
+        color: #e8d4ae;
+        box-shadow: 8px 8px 18px rgba(25,40,60,.2);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 14px;
+        text-align: center;
+        border-radius: 2px 7px 7px 2px;
+        transition: .3s;
+    }
+
+    .book-cover i {
+        font-size: 25px;
+        margin-bottom: 17px;
+    }
+
+    .cover-title {
+        font-family: Georgia, serif;
+        font-size: 13px;
+        font-weight: bold;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    .cover-author {
+        font-size: 9px;
+        margin-top: 12px;
+        opacity: .8;
+        overflow-wrap: anywhere;
+    }
+
+    .preview-info {
+        margin-top: 20px;
+    }
+
+    .preview-info h6 {
+        font-size: 14px;
+        font-weight: 800;
+        color: #203452;
+        margin-bottom: 6px;
+        overflow-wrap: anywhere;
+    }
+
+    .preview-info p {
+        color: #919ba9;
+        font-size: 11px;
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .info-box {
+        background: #f8f9fb;
+        border-radius: 9px;
+        padding: 15px;
+        margin-top: 18px;
+    }
+
+    .info-box i {
+        color: #ad8653;
+        font-size: 17px;
+    }
+
+    .info-box p {
+        font-size: 11px;
+        color: #7d8999;
+        line-height: 1.7;
+        margin: 8px 0 0;
+    }
+
+    @media(max-width: 850px) {
+        .form-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .preview-card {
+            max-width: 100%;
+        }
+    }
+
+    @media(max-width: 550px) {
+        .form-card {
+            padding: 19px;
+        }
+
+        .add-title {
+            font-size: 23px;
+        }
+
+        .form-actions {
+            flex-direction: column;
+        }
+
+        .form-actions button,
+        .form-actions a {
+            text-align: center;
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="add-page">
+
+    <div class="add-header">
+        <div>
+            <div class="breadcrumb-text">
+                <a href="/">Dashboard</a>
+                <span class="mx-2">/</span>
+                <a href="/books">Kitoblar</a>
+                <span class="mx-2">/</span>
+                <span>Yangi kitob</span>
+            </div>
+
+            <h1 class="add-title">Yangi kitob qo'shish</h1>
+            <p class="add-subtitle">Kutubxona katalogiga yangi asar qo'shing.</p>
+        </div>
+
+        <a href="/books" class="back-btn">
+            <i class="bi bi-arrow-left me-2"></i>Orqaga
+        </a>
+    </div>
 
     <form method="POST">
+        <div class="form-layout">
 
-        <div class="mb-3">
-            <label class="form-label">ISBN raqami</label>
-            <input type="text" name="isbn" class="form-control"
-                   value="{{ request.form.get('isbn', '') }}" required>
+            <div class="form-card">
+                <div class="section-heading">
+                    <div class="section-icon">
+                        <i class="bi bi-journal-plus"></i>
+                    </div>
+                    <div>
+                        <h5>Kitob ma'lumotlari</h5>
+                        <p>Barcha majburiy maydonlarni to'ldiring.</p>
+                    </div>
+                </div>
+
+                <div class="field-group">
+                    <label>ISBN raqami <span class="required">*</span></label>
+                    <input type="text" name="isbn"
+                           placeholder="978-3-16-148410-0"
+                           value="{{ request.form.get('isbn', '') }}"
+                           required>
+                    <span class="input-note">Kitobning xalqaro standart raqami.</span>
+                </div>
+
+                <div class="field-group">
+                    <label>Kitob nomi <span class="required">*</span></label>
+                    <input type="text" name="title" id="bookTitle"
+                           placeholder="Masalan: O'tkan kunlar"
+                           value="{{ request.form.get('title', '') }}"
+                           required>
+                </div>
+
+                <div class="field-group">
+                    <label>Muallif <span class="required">*</span></label>
+                    <input type="text" name="author" id="bookAuthor"
+                           placeholder="Muallifning ism va familiyasi"
+                           value="{{ request.form.get('author', '') }}"
+                           required>
+                </div>
+
+                <div class="field-group">
+                    <label>Nashr yili <span class="required">*</span></label>
+                    <input type="number" name="year"
+                           placeholder="2024"
+                           min="1000" max="2100"
+                           value="{{ request.form.get('year', '') }}"
+                           required>
+                </div>
+
+                <div class="form-actions">
+                    <a href="/books" class="cancel-btn">Bekor qilish</a>
+                    <button type="submit" class="save-btn">
+                        <i class="bi bi-check2 me-2"></i>Kitobni saqlash
+                    </button>
+                </div>
+            </div>
+
+            <aside>
+                <div class="preview-card">
+                    <div class="preview-label">KITOB KO'RINISHI</div>
+
+                    <div class="book-preview">
+                        <div class="book-cover">
+                            <i class="bi bi-book-half"></i>
+                            <div class="cover-title" id="coverTitle">Kitob nomi</div>
+                            <div class="cover-author" id="coverAuthor">Muallif</div>
+                        </div>
+                    </div>
+
+                    <div class="preview-info">
+                        <h6 id="previewTitle">Kitob nomi</h6>
+                        <p id="previewAuthor">Muallif nomi</p>
+                    </div>
+
+                    <div class="info-box">
+                        <i class="bi bi-info-circle"></i>
+                        <p>Ma'lumotlarni kiritganingizda kitob ko'rinishi avtomatik yangilanadi.</p>
+                    </div>
+                </div>
+            </aside>
+
         </div>
-
-        <div class="mb-3">
-            <label class="form-label">Kitob nomi</label>
-            <input type="text" name="title" class="form-control"
-                   value="{{ request.form.get('title', '') }}" required>
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label">Muallif</label>
-            <input type="text" name="author" class="form-control"
-                   value="{{ request.form.get('author', '') }}" required>
-        </div>
-
-        <div class="mb-4">
-            <label class="form-label">Nashr yili</label>
-            <input type="number" name="year" class="form-control"
-                   value="{{ request.form.get('year', '') }}" required>
-        </div>
-
-        <button class="btn btn-primary">Saqlash</button>
-        <a href="/books" class="btn btn-light">Bekor qilish</a>
-
     </form>
-
 </div>
+
+<script>
+    const titleInput = document.getElementById('bookTitle');
+    const authorInput = document.getElementById('bookAuthor');
+
+    function updatePreview() {
+        const title = titleInput.value.trim() || 'Kitob nomi';
+        const author = authorInput.value.trim() || 'Muallif';
+
+        document.getElementById('coverTitle').textContent = title;
+        document.getElementById('coverAuthor').textContent = author;
+        document.getElementById('previewTitle').textContent = title;
+        document.getElementById('previewAuthor').textContent = author;
+    }
+
+    titleInput.addEventListener('input', updatePreview);
+    authorInput.addEventListener('input', updatePreview);
+
+    updatePreview();
+</script>
 
 {% endblock %}

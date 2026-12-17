@@ -55,3 +55,10 @@ Sahifalar:
 ## Topshirish
 
 Branchni push qil va `main` ga Pull Request och. PR'ga sayt ko'rinishidan skrinshot qo'sh.
+
+
+
+
+
+
+salom domla

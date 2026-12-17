@@ -1,63 +1,392 @@
 
-
 {% extends "base.html" %}
-
-{% block title %}Kitob berish{% endblock %}
+{% block title %}Kitob ijarasi | Kutubxona{% endblock %}
 
 {% block content %}
+<style>
+.borrow-page {
+    color: #202b3c;
+    padding-bottom: 40px;
+}
 
-<h2 class="fw-bold mb-4">Kitob berish va qaytarish</h2>
+.borrow-hero {
+    background: linear-gradient(120deg, #17263d, #293f5c);
+    border-radius: 20px;
+    padding: 32px 35px;
+    color: white;
+    margin-bottom: 26px;
+    position: relative;
+    overflow: hidden;
+}
 
-<div class="row g-4">
+.borrow-hero:after {
+    content: "LIBRARY";
+    position: absolute;
+    right: 25px;
+    bottom: -18px;
+    font-family: Georgia, serif;
+    font-size: 75px;
+    font-weight: bold;
+    color: #ffffff09;
+    letter-spacing: 5px;
+}
 
-    <div class="col-lg-5">
-        <div class="card p-4">
-            <h5 class="mb-3">📖 Kitob berish</h5>
+.hero-label {
+    color: #d3b17e;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+}
 
-            <form method="POST">
+.borrow-hero h1 {
+    font-family: Georgia, serif;
+    font-size: 32px;
+    color: white;
+    margin: 0;
+}
 
-                <div class="mb-3">
-                    <label class="form-label">A'zoni tanlang</label>
+.borrow-hero p {
+    color: #bdc8d7;
+    font-size: 13px;
+    margin: 10px 0 0;
+}
 
-                    <select name="member_id" class="form-select" required>
-                        <option value="">A'zoni tanlang</option>
+.borrow-layout {
+    display: grid;
+    grid-template-columns: minmax(280px, 0.85fr) minmax(0, 1.5fr);
+    gap: 22px;
+    align-items: start;
+}
 
-                        {% for member in members %}
-                        <option value="{{ field(member, 'id') }}">
-                            {{ field(member, 'name') }}
-                        </option>
-                        {% endfor %}
-                    </select>
+.borrow-panel {
+    background: white;
+    border: 1px solid #e9e6df;
+    border-radius: 16px;
+    padding: 25px;
+    box-shadow: 0 8px 25px #17263d08;
+}
+
+.panel-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 19px;
+    border-bottom: 1px solid #eeeae3;
+    margin-bottom: 22px;
+}
+
+.panel-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: #f5efe5;
+    color: #aa8352;
+    display: grid;
+    place-items: center;
+    font-size: 19px;
+}
+
+.panel-heading h2 {
+    font-family: Georgia, serif;
+    font-size: 20px;
+    margin: 0;
+    color: #1c2b40;
+}
+
+.panel-heading p {
+    font-size: 11px;
+    color: #9aa1ac;
+    margin: 4px 0 0;
+}
+
+.borrow-form label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #4a5669;
+    margin-bottom: 9px;
+}
+
+.borrow-form select {
+    width: 100%;
+    min-height: 47px;
+    border: 1px solid #e5e8ed;
+    background: #fafbfc;
+    border-radius: 9px;
+    padding: 0 13px;
+    font-size: 13px;
+    color: #354257;
+    outline: none;
+    margin-bottom: 20px;
+    transition: .2s;
+}
+
+.borrow-form select:focus {
+    border-color: #b89465;
+    background: white;
+    box-shadow: 0 0 0 3px #b8946518;
+}
+
+.form-hint {
+    color: #a0a6b0;
+    font-size: 10px;
+    margin-top: -12px;
+    margin-bottom: 20px;
+}
+
+.submit-borrow {
+    width: 100%;
+    min-height: 47px;
+    background: #17263d;
+    color: white;
+    border: none;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .5px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.submit-borrow:hover {
+    background: #bd9560;
+    color: #17263d;
+    transform: translateY(-2px);
+}
+
+.loans-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.loans-top h2 {
+    font-family: Georgia, serif;
+    font-size: 21px;
+    margin: 0;
+    color: #1c2b40;
+}
+
+.loans-count {
+    background: #f5efe5;
+    color: #987447;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 7px 12px;
+    border-radius: 20px;
+}
+
+.loan-table-wrap {
+    overflow-x: auto;
+}
+
+.loan-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 490px;
+}
+
+.loan-table th {
+    text-align: left;
+    padding: 13px 12px;
+    font-size: 10px;
+    color: #969eaa;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border-bottom: 1px solid #eeeae3;
+}
+
+.loan-table td {
+    padding: 16px 12px;
+    border-bottom: 1px solid #f0eee9;
+    font-size: 12px;
+    color: #566176;
+    vertical-align: middle;
+}
+
+.loan-table tbody tr:hover {
+    background: #faf9f6;
+}
+
+.loan-id {
+    font-weight: 800;
+    color: #b18b5e;
+}
+
+.member-name {
+    color: #26364c;
+    font-weight: 700;
+}
+
+.isbn-code {
+    background: #f4f5f7;
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 10px;
+    color: #657187;
+}
+
+.return-btn {
+    background: #edf5ef;
+    color: #39815a;
+    border: 1px solid #dcecdf;
+    border-radius: 7px;
+    padding: 8px 11px;
+    font-size: 10px;
+    font-weight: 800;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: .2s;
+}
+
+.return-btn:hover {
+    background: #39815a;
+    color: white;
+}
+
+.empty-loans {
+    text-align: center;
+    padding: 45px 15px !important;
+}
+
+.empty-loans div {
+    font-size: 35px;
+    color: #c6a578;
+    margin-bottom: 10px;
+}
+
+.empty-loans strong {
+    display: block;
+    color: #344157;
+    font-size: 14px;
+}
+
+.empty-loans p {
+    color: #9aa1ac;
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+.borrow-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    border-top: 1px solid #e9e6df;
+    padding-top: 16px;
+    margin-top: 25px;
+    color: #a1a7b0;
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+@media(max-width: 950px) {
+    .borrow-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 600px) {
+    .borrow-hero {
+        padding: 26px 22px;
+    }
+
+    .borrow-hero h1 {
+        font-size: 26px;
+    }
+
+    .borrow-panel {
+        padding: 18px;
+    }
+}
+</style>
+
+<div class="borrow-page">
+
+    <section class="borrow-hero">
+        <div class="hero-label">KUTUBXONA BOSHQARUV TIZIMI</div>
+        <h1>Kitob ijarasi</h1>
+        <p>Kitoblarni a'zolarga berish va qaytarish jarayonlarini boshqaring.</p>
+    </section>
+
+    <div class="borrow-layout">
+
+        <!-- KITOB BERISH -->
+        <section class="borrow-panel">
+
+            <div class="panel-heading">
+                <div class="panel-icon">↗</div>
+                <div>
+                    <h2>Kitob berish</h2>
+                    <p>Yangi ijara amalini rasmiylashtirish</p>
+                </div>
+            </div>
+
+            <form method="POST" class="borrow-form">
+
+                <label for="member_id">Kutubxona a'zosi</label>
+
+                <select name="member_id" id="member_id" required>
+                    <option value="">A'zoni tanlang</option>
+                    {% for member in members %}
+                    <option value="{{ member.member_id }}"
+                        {% if request.form.get('member_id', '') == member.member_id|string %}selected{% endif %}>
+                        {{ member.full_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+
+                <div class="form-hint">
+                    Kitob oluvchi a'zoni tanlang.
                 </div>
 
-                <div class="mb-3">
-                    <label class="form-label">Kitobni tanlang</label>
+                <label for="isbn">Kitobni tanlang</label>
 
-                    <select name="isbn" class="form-select" required>
-                        <option value="">Kitobni tanlang</option>
+                <select name="isbn" id="isbn" required>
+                    <option value="">Kitobni tanlang</option>
+                    {% for book in books %}
+                    <option value="{{ book.isbn }}"
+                        {% if request.form.get('isbn', '') == book.isbn|string %}selected{% endif %}>
+                        {{ book.title }} — {{ book.author }}
+                    </option>
+                    {% endfor %}
+                </select>
 
-                        {% for book in books %}
-                        <option value="{{ field(book, 'isbn') }}">
-                            {{ field(book, 'title') }}
-                        </option>
-                        {% endfor %}
-                    </select>
+                <div class="form-hint">
+                    Berilishi kerak bo'lgan kitobni tanlang.
                 </div>
 
-                <button class="btn btn-primary w-100">Kitob berish</button>
+                <button type="submit" class="submit-borrow">
+                    ✓ &nbsp; KITOBNI BERISH
+                </button>
+
             </form>
-        </div>
-    </div>
+        </section>
 
-    <div class="col-lg-7">
-        <div class="card p-4">
-            <h5 class="mb-3">📋 Faol ijaralar</h5>
+        <!-- FAOL IJARALAR -->
+        <section class="borrow-panel">
 
-            <div class="table-responsive">
-                <table class="table">
+            <div class="loans-top">
+                <div>
+                    <h2>Faol ijaralar</h2>
+                    <div class="section-sub">Hozirda a'zolarda turgan kitoblar</div>
+                </div>
+
+                <span class="loans-count">
+                    {{ loans|length }} TA IJARA
+                </span>
+            </div>
+
+            <div class="loan-table-wrap">
+                <table class="loan-table">
                     <thead>
                         <tr>
-                            <th>ID</th>
+                            <th>Ijara №</th>
                             <th>A'zo</th>
                             <th>ISBN</th>
                             <th>Amal</th>
@@ -67,34 +396,55 @@
                     <tbody>
                         {% for loan in loans %}
                         <tr>
-                            <td>{{ field(loan, 'id') }}</td>
+                            <td>
+                                <span class="loan-id">#{{ loan.loan_id }}</span>
+                            </td>
+
                             <td>
                                 {% for member in members %}
-                                    {% if field(member, 'id') == field(loan, 'member_id') %}
-                                        {{ field(member, 'name') }}
+                                    {% if member.member_id == loan.member_id %}
+                                        <span class="member-name">{{ member.full_name }}</span>
                                     {% endif %}
                                 {% endfor %}
                             </td>
-                            <td>{{ field(loan, 'isbn') }}</td>
+
+                            <td>
+                                <span class="isbn-code">{{ loan.isbn }}</span>
+                            </td>
+
                             <td>
                                 <form method="POST"
-                                      action="{{ url_for('return_book', loan_id=field(loan, 'id')) }}">
-                                    <button class="btn btn-sm btn-success">Qaytarish</button>
+                                      action="{{ url_for('return_book', loan_id=loan.loan_id) }}"
+                                      onsubmit="return confirm('Kitob qaytarilganini tasdiqlaysizmi?');">
+
+                                    <button type="submit" class="return-btn">
+                                        ↙ Qaytarish
+                                    </button>
                                 </form>
                             </td>
                         </tr>
+
                         {% else %}
                         <tr>
-                            <td colspan="4" class="text-center text-muted">Faol ijara yo'q</td>
+                            <td colspan="4" class="empty-loans">
+                                <div>▤</div>
+                                <strong>Faol ijara mavjud emas</strong>
+                                <p>Hozircha hech bir a'zoga kitob berilmagan.</p>
+                            </td>
                         </tr>
                         {% endfor %}
                     </tbody>
                 </table>
             </div>
 
-        </div>
+        </section>
+
     </div>
 
-</div>
+    <footer class="borrow-footer">
+        <span>KUTUBXONA BOSHQARUV TIZIMI</span>
+        <span>BILIM · MADANIYAT · KELAJAK</span>
+    </footer>
 
+</div>
 {% endblock %}

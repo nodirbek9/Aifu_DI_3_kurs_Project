@@ -1,76 +1,367 @@
 
 {% extends "base.html" %}
 
-{% block title %}Kitoblar{% endblock %}
+{% block title %}Kitoblar katalogi | Kutubxona{% endblock %}
 
 {% block content %}
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap');
 
-<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
-    <div>
-        <h2 class="fw-bold">Kitoblar</h2>
-        <p class="text-muted">Kutubxonadagi barcha kitoblar</p>
-    </div>
+.books-pro {
+    --navy:#17263d;
+    --gold:#bd9560;
+    font-family:'DM Sans',sans-serif;
+    color:#202b3c;
+    padding-bottom:45px;
+}
 
-    <a href="/books/add" class="btn btn-primary">+ Kitob qo'shish</a>
-</div>
+.books-hero {
+    background:#17263d;
+    border-radius:22px;
+    padding:38px 40px;
+    color:white;
+    position:relative;
+    overflow:hidden;
+    margin-bottom:30px;
+}
 
-<div class="card p-3 mb-4">
-    <form method="GET" class="row g-2">
-        <div class="col-md-7">
-            <input type="text" name="q" value="{{ q }}"
-                   class="form-control" placeholder="Kitob nomi yoki muallif...">
+.books-hero:before,.books-hero:after {
+    content:"";
+    position:absolute;
+    border:1px solid #ffffff20;
+    border-radius:50%;
+}
+.books-hero:before {
+    width:330px;height:330px;right:60px;top:-180px;
+}
+.books-hero:after {
+    width:250px;height:250px;right:-70px;bottom:-180px;
+}
+
+.hero-content {position:relative;z-index:2;}
+.hero-eyebrow {
+    color:#d0ae7d;font-size:10px;font-weight:800;
+    letter-spacing:3px;margin-bottom:16px;
+}
+.hero-title {
+    font-family:'Playfair Display',serif;
+    font-size:clamp(30px,4vw,43px);
+    font-weight:600;margin:0;color:white;
+}
+.hero-description {
+    color:#b7c0ce;font-size:13px;margin-top:12px;
+    max-width:490px;line-height:1.8;
+}
+.hero-bottom {
+    display:flex;justify-content:space-between;
+    align-items:end;gap:20px;flex-wrap:wrap;
+}
+.hero-count {margin-top:25px;color:#d5dbe3;font-size:12px;}
+.hero-count strong {
+    color:#e5c28f;font-size:25px;margin-right:7px;
+}
+.hero-add {
+    background:#c49c68;color:#17263d!important;
+    text-decoration:none;border-radius:9px;
+    padding:14px 21px;font-size:12px;font-weight:800;
+    transition:.25s;
+}
+.hero-add:hover {background:#e0bd8d;transform:translateY(-3px);}
+
+.collection-toolbar {
+    display:flex;justify-content:space-between;
+    align-items:center;gap:18px;flex-wrap:wrap;
+    margin:30px 0 20px;
+}
+.section-heading {
+    font-family:'Playfair Display',serif;
+    font-size:26px;font-weight:600;color:#202b3c;
+}
+.section-sub {color:#9aa1ac;font-size:11px;margin-top:5px;}
+
+.search-form {display:flex;gap:8px;flex-wrap:wrap;}
+.search-box {
+    display:flex;align-items:center;gap:10px;
+    background:white;border:1px solid #e9e6df;
+    border-radius:9px;padding:0 14px;min-width:250px;height:44px;
+}
+.search-box span {color:#a4a9b0;font-size:20px;}
+.search-box input {
+    border:0;outline:none;width:100%;font-size:12px;
+    color:#273449;background:transparent;
+}
+.sort-select {
+    height:44px;border:1px solid #e9e6df;
+    background:white;border-radius:9px;padding:0 12px;
+    font-size:12px;color:#596579;outline:none;
+}
+.search-button {
+    border:0;background:#17263d;color:white;
+    border-radius:9px;padding:0 19px;
+    font-size:12px;font-weight:700;cursor:pointer;
+}
+.search-button:hover {background:#bd9560;color:#17263d;}
+
+.collection-line {
+    display:flex;align-items:center;gap:13px;
+    margin:25px 0 18px;
+}
+.collection-line span {
+    color:#b18b5e;font-size:10px;
+    letter-spacing:2px;font-weight:800;
+}
+.collection-line:after {
+    content:"";height:1px;background:#e7e2d9;flex:1;
+}
+
+.book-grid {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:20px;
+}
+.book-card {
+    background:white;border:1px solid #ebe8e1;
+    border-radius:14px;overflow:hidden;
+    transition:.3s ease;
+}
+.book-card:hover {
+    transform:translateY(-6px);
+    box-shadow:0 17px 40px #17263d12;
+    border-color:#d4c2a7;
+}
+.book-cover {
+    height:175px;
+    background:linear-gradient(135deg,#263c59,#101e31);
+    display:flex;align-items:center;justify-content:center;
+    position:relative;overflow:hidden;
+}
+.book-cover:before,.book-cover:after {
+    content:"";position:absolute;
+    border:1px solid #ffffff28;transform:rotate(45deg);
+}
+.book-cover:before {width:130px;height:130px;}
+.book-cover:after {width:105px;height:105px;border-color:#d1ad7c66;}
+.cover-number {
+    position:absolute;top:15px;left:17px;
+    color:#d7bd96;font-size:10px;letter-spacing:2px;z-index:2;
+}
+.cover-inner {
+    position:relative;z-index:1;width:95px;height:125px;
+    background:linear-gradient(145deg,#d2b181,#a67d4d);
+    box-shadow:8px 9px 18px #0004;
+    display:flex;align-items:center;justify-content:center;
+    padding:12px;text-align:center;border-left:5px solid #80603c;
+}
+.cover-inner span {
+    font-family:'Playfair Display',serif;
+    color:#24334a;font-size:13px;font-weight:700;
+    line-height:1.4;overflow-wrap:anywhere;
+}
+.book-content {padding:20px;}
+.book-category {
+    color:#b18b5e;font-size:9px;font-weight:800;
+    letter-spacing:2px;margin-bottom:9px;
+}
+.book-title {
+    font-family:'Playfair Display',serif;
+    font-size:19px;line-height:1.35;
+    color:#1c2a40;font-weight:600;
+    min-height:51px;overflow-wrap:anywhere;
+}
+.book-author {font-size:12px;color:#929aa7;margin-top:8px;}
+.book-meta {
+    display:flex;justify-content:space-between;
+    align-items:center;border-top:1px solid #f0eee9;
+    padding-top:15px;margin-top:17px;gap:8px;
+}
+.isbn-label {font-size:10px;color:#a0a5ae;}
+.isbn-value {
+    font-size:11px;font-weight:700;
+    color:#566176;margin-top:4px;overflow-wrap:anywhere;
+}
+.stock-label {
+    font-size:10px;font-weight:700;border-radius:20px;
+    padding:7px 10px;background:#edf5ef;color:#39815a;
+    white-space:nowrap;
+}
+.stock-label.low {background:#fff4e6;color:#bd833d;}
+.stock-label.empty {background:#fff0ef;color:#c85d56;}
+.book-actions {
+    display:flex;justify-content:space-between;
+    align-items:center;margin-top:16px;
+}
+.book-index {font-size:10px;color:#b0b5bd;letter-spacing:1px;}
+.delete-form {margin:0;}
+.delete-button {
+    border:1px solid #eee9e2;background:white;
+    color:#9b6e67;border-radius:7px;
+    padding:8px 12px;font-size:10px;
+    font-weight:700;cursor:pointer;transition:.2s;
+}
+.delete-button:hover {
+    background:#fff0ef;border-color:#e7c5c1;color:#bd4d46;
+}
+.empty-collection {
+    grid-column:1/-1;background:white;
+    border:1px solid #ebe8e1;border-radius:14px;
+    padding:65px 20px;text-align:center;
+}
+.empty-symbol {
+    font-family:'Playfair Display',serif;
+    font-size:45px;color:#c4a477;
+}
+.empty-collection h3 {
+    font-family:'Playfair Display',serif;
+    font-size:22px;margin:12px 0 7px;
+}
+.empty-collection p {color:#9ba2ae;font-size:12px;}
+.collection-footer {
+    display:flex;justify-content:space-between;
+    border-top:1px solid #e8e4dc;padding-top:18px;
+    margin-top:35px;color:#a2a6ae;font-size:10px;
+    letter-spacing:1px;gap:10px;flex-wrap:wrap;
+}
+
+@media(max-width:950px) {
+    .book-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media(max-width:600px) {
+    .books-hero {padding:27px 23px;}
+    .book-grid {grid-template-columns:1fr;}
+    .search-form {width:100%;}
+    .search-box {min-width:100%;}
+    .sort-select,.search-button {flex:1;height:43px;}
+}
+</style>
+
+<div class="books-pro">
+
+    <section class="books-hero">
+        <div class="hero-content">
+            <div class="hero-eyebrow">KUTUBXONA · BILIM VA MA'RIFAT</div>
+
+            <h1 class="hero-title">Bilim olamiga xush kelibsiz.</h1>
+
+            <p class="hero-description">
+                Kutubxonamizdagi barcha kitoblarni bir joyda kuzating,
+                izlang va boshqaring. Har bir kitob — yangi imkoniyat.
+            </p>
+
+            <div class="hero-bottom">
+                <div class="hero-count">
+                    <strong>{{ books|length }}</strong>
+                    ta kitob katalogda
+                </div>
+
+                <a href="{{ url_for('book_add') }}" class="hero-add">
+                    ＋ YANGI KITOB QO‘SHISH
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <div class="collection-toolbar">
+        <div>
+            <div class="section-heading">Kitoblar to‘plami</div>
+            <div class="section-sub">Kutubxonadagi barcha kitoblar katalogi</div>
         </div>
 
-        <div class="col-md-3">
-            <select name="sort" class="form-select">
-                <option value="title" {% if sort == 'title' %}selected{% endif %}>Nomi bo'yicha</option>
-                <option value="author" {% if sort == 'author' %}selected{% endif %}>Muallif bo'yicha</option>
-                <option value="year" {% if sort == 'year' %}selected{% endif %}>Yili bo'yicha</option>
+        <form method="GET" action="{{ url_for('books') }}" class="search-form">
+            <div class="search-box">
+                <span>⌕</span>
+                <input
+                    type="text"
+                    name="q"
+                    placeholder="Kitob, muallif yoki ISBN..."
+                    value="{{ request.args.get('q', '') }}"
+                >
+            </div>
+
+            <select name="sort" class="sort-select">
+                <option value="">Saralash</option>
+                <option value="title" {% if request.args.get('sort') == 'title' %}selected{% endif %}>Nomi bo‘yicha</option>
+                <option value="author" {% if request.args.get('sort') == 'author' %}selected{% endif %}>Muallif bo‘yicha</option>
             </select>
-        </div>
 
-        <div class="col-md-2">
-            <button class="btn btn-primary w-100">Qidirish</button>
-        </div>
-    </form>
-</div>
-
-<div class="card p-3">
-    <div class="table-responsive">
-        <table class="table table-hover">
-            <thead>
-                <tr>
-                    <th>ISBN</th>
-                    <th>Kitob nomi</th>
-                    <th>Muallif</th>
-                    <th>Yili</th>
-                    <th>Amal</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                {% for book in books %}
-                <tr>
-                    <td>{{ field(book, 'isbn') }}</td>
-                    <td class="fw-bold">{{ field(book, 'title') }}</td>
-                    <td>{{ field(book, 'author') }}</td>
-                    <td>{{ field(book, 'year') }}</td>
-                    <td>
-                        <form method="POST"
-                              action="{{ url_for('delete_book', isbn=field(book, 'isbn')) }}"
-                              onsubmit="return confirm('Kitobni o‘chirmoqchimisiz?')">
-                            <button class="btn btn-sm btn-danger">O'chirish</button>
-                        </form>
-                    </td>
-                </tr>
-                {% else %}
-                <tr>
-                    <td colspan="5" class="text-center text-muted">Kitob topilmadi</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+            <button class="search-button" type="submit">QIDIRISH</button>
+        </form>
     </div>
-</div>
 
+    <div class="collection-line">
+        <span>01 / KITOBLAR KATALOGI</span>
+    </div>
+
+    <div class="book-grid">
+        {% if books %}
+            {% for book in books %}
+                {% set count = book.available_copies|default(book.copies|default(1)) %}
+
+                <article class="book-card">
+                    <div class="book-cover">
+                        <div class="cover-number">
+                            KITOB № {{ "%02d"|format(loop.index) }}
+                        </div>
+                        <div class="cover-inner">
+                            <span>{{ book.title }}</span>
+                        </div>
+                    </div>
+
+                    <div class="book-content">
+                        <div class="book-category">KUTUBXONA NASHRI</div>
+
+                        <div class="book-title">{{ book.title }}</div>
+
+                        <div class="book-author">
+                            Muallif: {{ book.author }}
+                        </div>
+
+                        <div class="book-meta">
+                            <div>
+                                <div class="isbn-label">ISBN RAQAMI</div>
+                                <div class="isbn-value">{{ book.isbn }}</div>
+                            </div>
+
+                            {% if count == 0 %}
+                                <span class="stock-label empty">Mavjud emas</span>
+                            {% elif count <= 2 %}
+                                <span class="stock-label low">{{ count }} ta qoldi</span>
+                            {% else %}
+                                <span class="stock-label">{{ count }} ta mavjud</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="book-actions">
+                            <span class="book-index">
+                                KATALOG № {{ "%03d"|format(loop.index) }}
+                            </span>
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('delete_book', isbn=book.isbn) }}"
+                                class="delete-form"
+                                onsubmit="return confirm('Ushbu kitobni o‘chirishni xohlaysizmi?');"
+                            >
+                                <button type="submit" class="delete-button">
+                                    O‘CHIRISH ×
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </article>
+            {% endfor %}
+        {% else %}
+            <div class="empty-collection">
+                <div class="empty-symbol">K.</div>
+                <h3>Kitoblar topilmadi</h3>
+                <p>Boshqa so‘z bilan qidirib ko‘ring yoki yangi kitob qo‘shing.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <footer class="collection-footer">
+        <span>KUTUBXONA BOSHQARUV TIZIMI</span>
+        <span>BILIM · MADANIYAT · KELAJAK</span>
+    </footer>
+
+</div>
 {% endblock %}
