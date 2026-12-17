@@ -27,8 +27,12 @@ def fine_for_loan(loan, today=None):
 
 
 def total_fines(loans, today=None):
-    """Berilgan barcha ijaralar ro'yxati bo'yicha umumiy jarima yig'indisini qaytaradi."""
-    return sum(fine_for_loan(loan, today) for loan in loans)
+    """Faqat qaytarilmagan ijaralar bo'yicha umumiy jarima yig'indisini qaytaradi."""
+    return sum(
+        fine_for_loan(loan, today)
+        for loan in loans
+        if not loan.is_returned()
+    )
 
 
 def member_fines(loans, member_id, today=None):
@@ -50,9 +54,11 @@ def has_unpaid_fines(loans, member_id, today=None):
 
 
 def fine_report(loans, today=None):
-    """Kechikkan ijaralar hisobotini (loan_id, member_id, days, fine) kamayish tartibida qaytaradi."""
+    """Faqat qaytarilmagan va kechikkan ijaralar hisobotini (loan_id, member_id, days, fine) kamayish tartibida qaytaradi."""
     report = []
     for loan in loans:
+        if loan.is_returned():
+            continue
         days = loan.days_overdue(today)
         fine = calculate_fine(days)
         if fine > 0:
