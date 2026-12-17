@@ -94,6 +94,12 @@ def test_sqlite_error_wrapped_in_storage_error(
     storage = SqliteStorage(db_file)
 
     class BrokenConnection:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc_val, exc_tb):
+            return False
+
         def execute(self, *args, **kwargs):
             raise sqlite3.OperationalError("sinov xatoligi")
 
