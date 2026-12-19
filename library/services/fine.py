@@ -36,11 +36,11 @@ def total_fines(loans, today=None):
 
 
 def member_fines(loans, member_id, today=None):
-    """Ma'lum bir a'zoning barcha ijaralari bo'yicha jami jarimasini hisoblaydi."""
+    """Ma'lum bir a'zoning faqat qaytarilmagan ijaralari bo'yicha jami jarimasini hisoblaydi."""
     return sum(
         fine_for_loan(loan, today)
         for loan in loans
-        if loan.member_id == member_id
+        if loan.member_id == member_id and not loan.is_returned()
     )
 
 
