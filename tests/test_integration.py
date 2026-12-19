@@ -288,3 +288,207 @@ def test_library_summary_reflects_live_state():
     assert info["members"] == 1
     assert info["active_loans"] == 1
     assert info["overdue_loans"] == 0
+
+
+# --- 5. Merge qilingan real modullar bilan integratsiya testlari ---
+
+
+def test_merged_services_end_to_end_with_json_storage(monkeypatch, tmp_path):
+    """Real JsonStorage, BookService, LoanService, Loan, fine, stats, search, sorting va validators zanjiri."""
+    from library.services import fine, search, sorting
+    from library.storage.json_storage import JsonStorage
+    from library.utils.exceptions import BookNotAvailableError, LoanError
+
+    class StubBook:
+        def __init__(self, isbn, title, author, year, copies=1, available=None):
+            self.isbn = isbn
+            self.title = title
+            self.author = author
+            self.year = year
+            self.copies = copies
+            self.available = copies if available is None else available
+
+        def borrow(self):
+            if self.available <= 0:
+                raise BookNotAvailableError(self.isbn)
+            self.available -= 1
+
+        def give_back(self):
+            self.available += 1
+
+        def to_dict(self):
+            return {
+                "isbn": self.isbn,
+                "title": self.title,
+                "author": self.author,
+                "year": self.year,
+                "copies": self.copies,
+                "available": self.available,
+            }
+
+        @classmethod
+        def from_dict(cls, data):
+            return cls(**data)
+
+    class StubMember:
+        def __init__(self, member_id, full_name, phone, email, borrowed_isbns=None):
+            self.member_id = member_id
+            self.full_name = full_name
+            self.phone = phone
+            self.email = email
+            self.borrowed_isbns = list(borrowed_isbns) if borrowed_isbns else []
+
+        def can_borrow(self):
+            return len(self.borrowed_isbns) < 3
+
+        def add_book(self, isbn):
+            if isbn in self.borrowed_isbns:
+                raise LoanError("Bu kitob allaqachon olingan")
+            self.borrowed_isbns.append(isbn)
+
+        def remove_book(self, isbn):
+            self.borrowed_isbns.remove(isbn)
+
+        def to_dict(self):
+            return {
+                "member_id": self.member_id,
+                "full_name": self.full_name,
+                "phone": self.phone,
+                "email": self.email,
+                "borrowed_isbns": list(self.borrowed_isbns),
+            }
+
+        @classmethod
+        def from_dict(cls, data):
+            return cls(**data)
+
+    class StubMemberService:
+        def __init__(self, storage):
+            self._storage = storage
+            self._members = {
+                m["member_id"]: StubMember.from_dict(m)
+                for m in storage.load("members")
+            }
+
+        def add_member(self, full_name, phone, email):
+            next_id = max(self._members, default=0) + 1
+            member = StubMember(next_id, full_name, phone, email)
+            self._members[next_id] = member
+            self.save()
+            return member
+
+        def get_member(self, member_id):
+            return self._members[member_id]
+
+        def list_members(self):
+            return list(self._members.values())
+
+        def save(self):
+            self._storage.save("members", [m.to_dict() for m in self._members.values()])
+
+    class StubHistory:
+        def __init__(self, storage):
+            self._storage = storage
+            self._records = list(storage.load("history"))
+
+        def add_record(self, action, isbn, member_id=None):
+            self._records.append(
+                {"action": action, "isbn": isbn, "member_id": member_id}
+            )
+            self._storage.save("history", self._records)
+
+        def get_all(self):
+            return list(reversed(self._records))
+
+    monkeypatch.setattr(book_service, "Book", StubBook)
+    monkeypatch.setattr(member_service, "MemberService", StubMemberService, raising=False)
+    monkeypatch.setattr(history_module, "History", StubHistory, raising=False)
+    monkeypatch.delenv("LIBRARY_STORAGE", raising=False)
+    monkeypatch.delenv("LIBRARY_DATA_DIR", raising=False)
+
+    data_dir = tmp_path / "data"
+    cfg_file = tmp_path / "library.json"
+    cfg_file.write_text(
+        json.dumps({"storage": "json", "folder": str(data_dir)}),
+        encoding="utf-8",
+    )
+
+    current_day = [date(2025, 3, 1)]
+    lib = Library.from_config(cfg_file, today_func=lambda: current_day[0])
+    assert isinstance(lib.storage, JsonStorage)
+
+    lib.books.add_book(StubBook("9780132350884", "Clean Code", "Robert Martin", 2008, copies=2))
+    lib.books.add_book(StubBook("9780134685991", "Effective Java", "Joshua Bloch", 2018, copies=1))
+    member = lib.members.add_member("Aliyev Vali", "+998901234567", "vali@example.com")
+
+    # Real search va sorting tekshiruvi
+    found = search.search(lib.books.list_books(), "clean")
+    assert len(found) == 1 and found[0].isbn == "9780132350884"
+    ordered = sorting.sort_books(lib.books.list_books(), key="year", reverse=True)
+    assert [b.year for b in ordered] == [2018, 2008]
+
+    # Real LoanService + real Loan bilan kitob berish
+    loan = lib.loans.borrow_book("9780132350884", member.member_id)
+    assert loan.due_date == date(2025, 3, 15)
+    assert lib.books.get_book("9780132350884").available == 1
+
+    # 20-mart: 5 kun kechikkan -> 2 kun kechirim davri -> 3000 so'm jarima
+    current_day[0] = date(2025, 3, 20)
+    overdue = lib.loans.overdue_loans()
+    assert len(overdue) == 1
+    assert fine.total_fines(overdue, today=current_day[0]) == 3000
+
+    # Real stats.summary orqali Library.summary tekshiruvi
+    info = lib.summary()
+    assert info["titles"] == 2
+    assert info["copies"] == 3
+    assert info["available"] == 2
+    assert info["borrowed"] == 1
+    assert info["members"] == 1
+    assert info["active_loans"] == 1
+    assert info["overdue_loans"] == 1
+
+    # Jarima bilan qaytarish va JSON fayldan qayta yuklash
+    closed, fine_amount = lib.loans.return_book(loan.loan_id)
+    assert closed.is_returned() is True
+    assert fine_amount == 3000
+    assert lib.books.get_book("9780132350884").available == 2
+
+    reloaded = Library.from_config(cfg_file, today_func=lambda: current_day[0])
+    assert reloaded.books.get_book("9780132350884").available == 2
+    assert reloaded.loans.active_loans() == []
+    assert len(reloaded.history.get_all()) == 2
+
+
+def test_cli_overdue_handler_shows_grace_period_and_fines(monkeypatch, capsys):
+    """CLI kechikkanlar hisobotida kechirim davri ham, jarimali ijaralar ham to'g'ri chiqadi."""
+    from library.models.loan import Loan
+
+    fake_formatters = types.SimpleNamespace(money=lambda amount: f"{amount} so'm")
+    monkeypatch.setitem(sys.modules, "library.utils.formatters", fake_formatters)
+
+    # 1 kun kechikkan (kechirim davri -> 0 so'm)
+    grace_loan = Loan(1, "9780132350884", 1, date(2025, 3, 1))
+    lib_grace = types.SimpleNamespace(
+        loans=types.SimpleNamespace(
+            overdue_loans=lambda: [grace_loan],
+            _today=lambda: date(2025, 3, 16),
+        )
+    )
+    cli_main.handle_overdue_and_fines(lib_grace)
+    out_grace = capsys.readouterr().out
+    assert "Ijara #1" in out_grace
+    assert "kechirim davri" in out_grace
+
+    # 5 kun kechikkan (jarima -> 3000 so'm)
+    fined_loan = Loan(2, "9780134685991", 2, date(2025, 3, 1))
+    lib_fined = types.SimpleNamespace(
+        loans=types.SimpleNamespace(
+            overdue_loans=lambda: [fined_loan],
+            _today=lambda: date(2025, 3, 20),
+        )
+    )
+    cli_main.handle_overdue_and_fines(lib_fined)
+    out_fined = capsys.readouterr().out
+    assert "Ijara #2" in out_fined
+    assert "3000 so'm" in out_fined
